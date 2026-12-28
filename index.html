@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 퍼스널 컬러 찾기</title>
+<style>
+:root{--ink:#27223a;--sub:#6b6580;--bg:#f3f1f8;--card:#fff;--line:#e2dff0;--ac:#7a5cd6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:28px;margin:8px 0 4px;letter-spacing:-.02em}
+h2{font-size:18px;margin:0 0 10px}
+p{margin:0 0 8px}
+.sub{color:var(--sub);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.cam{position:relative;aspect-ratio:4/3;background:#1d1a2b;border-radius:12px;overflow:hidden}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.oval{position:absolute;left:25%;top:10%;width:50%;height:80%;border:3px dashed #fff;border-radius:50%;opacity:.85}
+.roi{position:absolute;border:2px solid #ffe36b;border-radius:4px}
+.roi.hair{border-color:#7be3ff}
+.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cfc9e6;text-align:center;padding:20px;font-size:14px}
+.legend{font-size:13px;color:var(--sub);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 8px;vertical-align:middle}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row label{flex:1;min-width:200px;font-size:14px}
+select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;margin-top:4px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;background:var(--ink);color:#fff}
+button.ghost{background:#ece8f7;color:var(--ink)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+ul.tips{margin:0;padding-left:18px;font-size:14px;color:var(--sub)}
+#res{display:none}
+.drape{display:flex;height:84px;border-radius:12px;overflow:hidden}
+.drape div{flex:1}
+.drape div:first-child{flex:2}
+.hero{margin:14px 0 4px}
+.badge{display:inline-block;background:var(--ac);color:#fff;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:600}
+.hero h2{font-size:30px;margin:6px 0 2px;letter-spacing:-.02em}
+.attr{font-size:13px;color:var(--sub)}
+.meas{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.meas canvas{width:140px;border-radius:10px;border:1px solid var(--line)}
+.bars{flex:1;min-width:200px}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+.bar b{width:34px;font-weight:600}
+.bar span{flex:1;height:8px;background:#ece8f7;border-radius:99px;overflow:hidden}
+.bar em{display:block;height:100%;background:var(--ac)}
+.chips{display:flex;gap:8px;margin-bottom:8px;font-size:13px;flex-wrap:wrap}
+.chips span{display:flex;align-items:center;gap:6px}
+.chips i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}
+.cos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cos div{border:1px solid var(--line);border-radius:12px;padding:12px}
+.cos i{display:block;height:34px;border-radius:8px;margin-bottom:8px}
+.cos small{color:var(--sub);display:block;font-size:12px}
+.cos b{font-size:15px}
+.alt{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.note{font-size:12px;color:var(--sub);margin-top:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:12px}
+.layout .card{margin-top:0}
+.left{position:sticky;top:12px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.left{position:static}}
+.status{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#ece8f7;font-size:14px;font-weight:600}
+.status.ok{background:#dff5e6;color:#17663a}
+.go{width:100%;font-size:18px;padding:16px;margin-top:10px}
+.q{margin-top:14px;font-size:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.seg button{background:#fff;color:var(--ink);border:1px solid var(--line);padding:8px 14px;font-weight:500}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.roi.white{border-color:#fff;color:#fff;font-size:12px;text-align:center;line-height:1.2;text-shadow:0 1px 3px #000}
+.roi.ok{border-color:#4ade80}
+button.ghost.on{background:var(--ink);color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>내 퍼스널 컬러 찾기</h1>
+  <p class="sub">카메라로 피부색과 머리카락 색을 읽어서 가장 가까운 퍼스널 컬러 타입을 찾아줘요. 사진은 저장되거나 전송되지 않아요.</p>
+  <div class="layout">
+    <div class="left"><div class="card">
+      <div class="cam" id="cam"><video id="v" autoplay playsinline muted></video><div class="oval"></div><div class="msg" id="msg">카메라 권한을 허용해 주세요.</div></div>
+      <div class="status" id="status">카메라를 켜는 중이에요…</div>
+      <button class="go" id="go" disabled>진단하기 (스페이스바)</button>
+      <p class="legend"><i style="background:#ffe36b"></i>피부 측정 칸 <i style="background:#7be3ff"></i>머리카락 측정 칸 · 칸이 초록색이 되면 잘 맞은 거예요</p>
+      <div class="btns" style="margin-top:6px"><button class="ghost" id="wbtn" type="button">흰 종이로 색 보정하기 (선택)</button><button class="ghost" id="start" type="button">카메라 다시 켜기</button></div>
+    </div></div>
+    <div class="right">
+    <div class="card" id="setup">
+      <h2>이렇게 해 주세요</h2>
+      <ul class="tips">
+        <li>창가처럼 자연광이 드는 밝은 곳에서, 화장·필터 없이</li>
+        <li>앞머리는 넘기고, 얼굴을 점선 타원 안에 맞추기</li>
+        <li>맞으면 칸이 초록색이 되고, 진단하기를 누르면 바로 찍혀요</li>
+        <li>색이 이상하게 나오면 '흰 종이로 색 보정'을 켜고, 흰 종이를 오른쪽 아래 칸에 대 보세요</li>
+      </ul>
+      <h2 style="margin-top:18px">선택 사항 <span class="sub" style="font-weight:400">· 건너뛰어도 돼요</span></h2>
+      <div class="q">원래 머리색 (안 고르면 카메라로 측정)
+        <div class="seg" data-k="hair"><button type="button" data-v="12">검정</button><button type="button" data-v="25">진한 갈색</button><button type="button" data-v="42">밝은 갈색</button></div></div>
+      <div class="q">더 잘 어울리는 액세서리
+        <div class="seg" data-k="metal"><button type="button" data-v="-1">실버</button><button type="button" data-v="1">골드</button><button type="button" data-v="0">로즈골드</button></div></div>
+      <div class="q">더 잘 어울리는 핑크
+        <div class="seg" data-k="pink"><button type="button" data-v="-1">라벤더·로즈 핑크</button><button type="button" data-v="1">피치·코랄 핑크</button></div></div>
+    </div>
+    <div class="card" id="res">
+    <div class="drape" id="drape"></div>
+    <div class="hero"><span class="badge" id="season"></span><h2 id="name"></h2><p class="attr" id="attr"></p><p id="note" class="sub"></p></div>
+    <h2 style="margin-top:18px">측정한 값</h2>
+    <div class="meas"><canvas id="snap" width="280" height="210"></canvas>
+      <div class="bars"><div class="chips" id="chips"></div><div id="bars"></div></div></div>
+    <h2 style="margin-top:20px">어울리는 화장품 색</h2>
+    <p class="sub" id="tex"></p>
+    <div class="cos" id="cos"></div>
+    <h2 style="margin-top:20px">같은 타입으로 자주 언급되는 연예인</h2>
+    <p id="stars" style="margin-bottom:2px"></p>
+    <p class="note" style="margin-top:2px">연예인 퍼스널 컬러는 공식 진단이 아니라 팬 커뮤니티와 컬러 업체 자료마다 달라요. 같은 사람이 여러 타입에 나오기도 해요.</p>
+    <h2 style="margin-top:20px">헷갈릴 수 있는 다른 타입</h2>
+    <div id="alts"></div>
+    <div class="btns"><button class="ghost" id="again">다시 찍기</button></div>
+    <p class="note">카메라로는 조명과 기기 설정 때문에 색이 달라 보일 수 있어요. 청탁·형광기 같은 항목은 직접 재기 어려워서 점수에는 넣지 않았고, 타입 설명에만 표시했어요. 정확한 진단은 전문가 드레이핑으로 확인해 보세요.</p>
+  </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// [이름, 계절, 명도, 채도, 온도, 대비, 기본속성, 메모, 베스트색4, 립, 블러셔, 아이, 피할 색]
+const S=["봄","여름","가을","겨울"];
+const TEX=["촉촉하고 맑은 제형이 잘 맞아요 (글로시 틴트, 크림 블러셔).","부드럽게 번지는 제형이 잘 맞아요 (워터 틴트, 파우더 블러셔).","차분한 매트·벨벳 제형이 잘 맞아요.","또렷한 매트 제형과 선명한 발색이 잘 맞아요."];
+const T=[
+["봄 클리어",0,7.5,9,6,7.5,"명도 중저~극고 · 채도 고 · 온도 웜~쿨 · 청탁 청○ 탁× · 형광기 ○ · 대비감 상~중상","8/12타입으로는 봄 브라이트예요. 여름 라이트로 오진이 많아요. 베스트 스펙트럼은 빨간색.",["#e8383d","#ff7a59","#ffc23d","#2ec4b6"],["토마토 레드","#e8383d"],["피치 코랄","#ff8a6b"],["골드 브라운","#c98a3c"],"탁한 모브, 회갈색"],
+["봄 트루",0,7.5,7,9,6,"명도 중고~고 · 채도 중~고 · 온도 극웜~미지근웜 · 청탁 청○ 탁△ · 형광기 ○ · 대비감 중상~중","8/12타입으로는 봄 브라이트예요. 베스트 스펙트럼은 주황색.",["#ff8a1f","#ffb347","#f4d03f","#7bc043"],["오렌지 코랄","#ff7f50"],["살구","#ffb07a"],["카퍼 골드","#c8873a"],"푸른기 핑크, 어두운 와인색"],
+["봄 라이트",0,8.5,4.5,6.5,4.5,"명도 고 · 채도 저~중고 · 온도 웜~미지근쿨 · 청탁 청○ 탁× · 형광기 ○ · 대비감 중~중하","베스트 스펙트럼은 노란색.",["#ffd966","#ffb88c","#ffe8a3","#9be0c8"],["연한 피치","#ffb59a"],["연살구","#ffcfb0"],["샴페인 베이지","#e8cfa0"],"진한 버건디, 딥 브라운"],
+["봄 소프트",0,7.5,3,6.5,4,"명도 중고~고 · 채도 저~중저 · 온도 웜~미지근쿨 · 청탁 청○ 탁○ · 형광기 × · 대비감 중~중하","8/12타입으로는 봄 라이트가 베스트, 가을 뮤트가 세컨드예요. 여름 라이트로 오진이 많아요. 베스트 스펙트럼은 분홍색.",["#f4a6b8","#f7c6a3","#f0d9a0","#b7d9a8"],["로지 핑크","#f09aa8"],["소프트 핑크","#f4b8c0"],["웜 로즈 브라운","#c99a8a"],"형광 핑크, 쨍한 원색"],
+["여름 라이트",1,8.5,3,4.5,4.5,"명도 고 · 채도 중저~저 · 온도 쿨~미지근웜 · 청탁 청○ 탁△ · 형광기 ○ · 대비감 중~중하","봄 라이트로 오진이 많아요. 극단적인 쿨톤보다 미지근한 웜톤 색이 베스트예요. 베스트 스펙트럼은 하늘색. 밀키(형광기 × 타입)는 카메라로 구분하기 어려워 이 타입에 포함해서 봐요.",["#8ecdf0","#cfe3f7","#f2b8d0","#d8c8ee"],["연한 핑크","#f4a9c0"],["라이트 로즈","#f6c4d0"],["라벤더","#c8b8e8"],"진한 오렌지, 진한 갈색"],
+["여름 라이트 밀키",1,9,2.5,4.5,4,"명도 고 · 채도 중저~저 · 온도 쿨~미지근웜 · 청탁 청△ 탁△ · 형광기 × · 대비감 중~중하","여름 라이트 중에서도 형광기가 안 맞는 밀키 타입이에요.",["#b9dff2","#e6ecf7","#f5d0de","#dcd3ee"],["밀키 핑크","#f3b5c8"],["베이비 핑크","#f8d0da"],["펄 라벤더","#d8d0ee"],"진한 오렌지, 카키"],
+["여름 트루",1,7,5,2,6.5,"명도 중저~고 · 채도 중저~중고 · 온도 극쿨~미지근쿨 · 청탁 청○ 탁△ · 형광기 ○ · 대비감 상~중","8/12타입으로는 여름 라이트/브라이트예요. 봄 라이트로 오진이 많고 코랄 메이크업도 가능해요. 베스트 스펙트럼은 파란색.",["#2f6fd6","#6aa0e8","#d86a9a","#9a8fd6"],["로즈 핑크","#e0508a"],["쿨 핑크","#f09ab8"],["블루 그레이","#7f8fb0"],"노란기 오렌지, 머스터드"],
+["여름 소프트",1,6,2.5,4,4,"명도 중저~중고 · 채도 저~중저 · 온도 쿨~미지근웜 · 청탁 청× 탁○ · 형광기 × · 대비감 중~중하","베스트 스펙트럼은 회색.",["#9aa3ad","#c3b6c0","#b6a4c8","#a8c0c4"],["더스티 로즈","#c9798a"],["모브 핑크","#d9a0ac"],["그레이 모브","#9a8fa0"],"쨍한 원색, 형광"],
+["여름 딥",1,4.5,3.5,4,6.5,"명도 저~중고 · 채도 저~중 · 온도 미지근쿨~미지근웜 · 청탁 청△ 탁○ · 형광기 × · 대비감 상~중","8/12타입으로는 저명도 여름 뮤트, 저채도 겨울 딥이에요. 베스트 스펙트럼은 보라색.",["#7a4fb0","#5b5f9e","#9c5a7c","#4f7080"],["딥 로즈","#a0405e"],["플럼 로즈","#c06c84"],["스모키 플럼","#6a4a7a"],"밝은 오렌지, 연한 파스텔"],
+["가을 소프트",2,6,2.5,6.5,3,"명도 중저~중고 · 채도 저~중저 · 온도 웜~미지근쿨 · 청탁 청× 탁○ · 형광기 × · 대비감 중하~하","베스트 스펙트럼은 회색.",["#a9a095","#c9a27f","#b8a56a","#c58d7e"],["더스티 코랄","#c9806e"],["누드 로즈","#d9a591"],["소프트 브라운","#a48468"],"쨍한 형광, 푸른 핑크"],
+["가을 트루",2,5.5,5,9,5.5,"명도 중저~중고 · 채도 중저~중고 · 온도 극웜~미지근웜 · 청탁 청△ 탁○ · 형광기 × · 대비감 중상~중","8/12타입으로는 가을 스트롱이에요. 베스트 스펙트럼은 카키색.",["#7a7a2e","#b5651d","#c07a3a","#8a9a4b"],["브릭 레드","#b5452e"],["테라코타","#d0794f"],["올리브 브라운","#7a6a30"],"푸른기 핑크, 차가운 회색"],
+["가을 딥",2,4,4.5,6.5,7.5,"명도 저~중고 · 채도 저~중고 · 온도 웜~미지근쿨 · 청탁 청△ 탁○ · 형광기 × · 대비감 상~중상","베스트 스펙트럼은 갈색.",["#5a3825","#8b4a2b","#6b5a2a","#7a2e2e"],["브라운 와인","#7a2e2e"],["딥 테라코타","#b0603f"],["초콜릿 브라운","#5a3825"],"밝은 파스텔, 형광"],
+["가을 라이트",2,7,3,6.5,4,"명도 중저~고 · 채도 저~중저 · 온도 웜~미지근쿨 · 청탁 청△ 탁○ · 형광기 × · 대비감 중~중하","8/12타입으로는 라이트 그레이시가 베스트, 가을 뮤트가 세컨드예요. 여름 라이트로 오진이 많아요. 베스트 스펙트럼은 노란색.",["#f2cf5b","#e3b27a","#c9c07a","#e8a98c"],["피치 베이지","#e8a07e"],["연한 살구","#f0b890"],["골드 베이지","#cfa860"],"푸른 핑크, 진한 블랙"],
+["겨울 딥",3,3.5,5,3.5,9,"명도 저~중저/극고 · 채도 저~중고 · 온도 쿨~미지근웜 · 청탁 청○ 탁△ · 형광기 × · 대비감 극상~중상","베스트 스펙트럼은 검은색이고, 형광 하늘색은 겨울 전체에 잘 어울려요.",["#111111","#4a1424","#1f3a5a","#7a0f2e"],["버건디","#7a0f2e"],["딥 로즈","#b04060"],["블랙·차콜","#2a2a33"],"노란기 베이지, 탁한 코랄"],
+["겨울 트루",3,3.5,7.5,1.5,9,"명도 저~중저/극고 · 채도 중고~고 · 온도 극쿨~미지근쿨 · 청탁 청○ 탁× · 형광기 △ · 대비감 극상~중상","8/12타입으로는 겨울 브라이트예요. 베스트 스펙트럼은 남색이고, 형광 하늘색도 잘 어울려요.",["#14285a","#c0123f","#5a2a8a","#5ee7ff"],["푸시아 핑크","#d0206a"],["쿨 핑크","#e46a98"],["네이비","#1f2f6a"],"누런 베이지, 오렌지"],
+["겨울 클리어",3,4,8.5,4,9,"명도 저~중고/극고 · 채도 중~고 · 온도 쿨~미지근웜 · 청탁 청○ 탁× · 형광기 ○ · 대비감 극상~중상","8/12타입으로는 겨울 브라이트예요. 베스트 스펙트럼은 보라색이고, 형광 하늘색도 잘 어울려요.",["#7a2fd0","#e0185a","#0aa6e0","#5ee7ff"],["체리 핑크","#e0185a"],["선명 핑크","#ee5c92"],["바이올렛","#7a2fd0"],"탁한 갈색, 카키"],
+["겨울 소프트",3,4.5,4,4,8,"명도 저~중고/극고 · 채도 저~중고 · 온도 쿨~미지근웜 · 청탁 청○ 탁○ · 형광기 × · 대비감 상~중상","8/12타입으로는 겨울 브라이트이고 여름 뮤트 컬러를 서브로 써요. 대비감이 꼭 필요해요. 가을 소프트로 오진이 많아요. 베스트 스펙트럼은 하늘색.",["#8fd0f5","#c6a3e0","#d86a9a","#6a7a9a"],["모브 로즈","#b4607a"],["쿨 로즈","#cf8aa0"],["그레이 모브","#7a7090"],"노란기 코랄, 카키"]
+];
+
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=10)=>Math.max(a,Math.min(b,x));
+// 측정 칸 (영상 4:3 기준 비율)
+const ROI=[{k:"skin",x:.37,y:.58,w:.10,h:.075},{k:"skin",x:.63,y:.58,w:.10,h:.075},{k:"skin",x:.5,y:.30,w:.16,h:.055},{k:"hair",x:.5,y:.085,w:.24,h:.05},{k:"white",x:.14,y:.80,w:.2,h:.2}];
+let cal=false;
+const sel={hair:null,metal:null,pink:null};
+document.querySelectorAll(".seg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=g.dataset.k,on=b.classList.contains("on");g.querySelectorAll("button").forEach(x=>x.classList.remove("on"));if(on)sel[k]=null;else{b.classList.add("on");sel[k]=b.dataset.v}}));
+let stream=null;
+$("wbtn").onclick=()=>{cal=!cal;$("wbtn").classList.toggle("on",cal);$("wbtn").textContent=cal?"흰 종이 보정 사용 중 (끄기)":"흰 종이로 색 보정하기 (선택)";document.querySelector(".roi.white").style.display=cal?"block":"none"};
+ROI.forEach(r=>{const d=document.createElement("div");d.className="roi "+r.k;const ox=r.k==="white"?1-r.x:r.x;  // 화면은 좌우 반전이라 흰 종이 칸은 반대편에 표시
+  if(r.k==="white"){d.style.display="none";d.textContent="흰 종이"}
+  d.style.cssText+=`left:${(ox-r.w/2)*100}%;top:${(r.y-r.h/2)*100}%;width:${r.w*100}%;height:${r.h*100}%`;$("cam").appendChild(d)});
+
+function toLab(r,g,b){
+  const f1=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)};
+  const R=f1(r),G=f1(g),B=f1(b);
+  const X=(R*.4124+G*.3576+B*.1805)/.95047,Y=R*.2126+G*.7152+B*.0722,Z=(R*.0193+G*.1192+B*.9505)/1.08883;
+  const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+  return [116*f(Y)-16,500*(f(X)-f(Y)),200*(f(Y)-f(Z))];
+}
+function sample(ctx,W,H,r){
+  const d=ctx.getImageData(Math.round((r.x-r.w/2)*W),Math.round((r.y-r.h/2)*H),Math.round(r.w*W),Math.round(r.h*H)).data;
+  const px=[];for(let i=0;i<d.length;i+=4)px.push([d[i],d[i+1],d[i+2],d[i]*.3+d[i+1]*.59+d[i+2]*.11]);
+  px.sort((a,b)=>a[3]-b[3]);
+  const m=px.slice(Math.floor(px.length*.2),Math.ceil(px.length*.8));  // 너무 밝거나 어두운 부분은 제외
+  const s=[0,0,0];m.forEach(p=>{s[0]+=p[0];s[1]+=p[1];s[2]+=p[2]});
+  return s.map(x=>x/m.length);
+}
+const hex=c=>"#"+c.map(x=>Math.round(x).toString(16).padStart(2,"0")).join("");
+
+$("start").onclick=async()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("status").textContent="이 브라우저에서는 카메라를 쓸 수 없어요";$("msg").textContent="이 브라우저에서는 카메라를 쓸 수 없어요. 크롬이나 사파리 최신 버전으로 열어 주세요.";return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:960}},audio:false});
+    $("v").srcObject=stream;$("msg").style.display="none";$("go").disabled=false;if(!window.LIVE)window.LIVE=setInterval(live,400);
+  }catch(e){
+    $("status").textContent="카메라를 사용할 수 없어요. 아래 '카메라 다시 켜기'를 눌러 보세요";
+    $("msg").style.display="flex";
+    $("msg").textContent=(e&&e.name==="NotAllowedError")?"카메라 권한이 거부됐어요. 주소창 옆 자물쇠 아이콘에서 카메라를 허용한 뒤 다시 눌러 주세요.":"카메라를 찾지 못했어요. 카메라가 연결돼 있는지 확인해 주세요.";
+  }
+};
+
+function live(){
+  const v=$("v");if(!v.videoWidth||$("res").style.display==="block")return;
+  const W=160,H=120,c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d",{willReadFrequently:true});
+  const vw=v.videoWidth,vh=v.videoHeight;let sw=vw,sh=vw*3/4;if(sh>vh){sh=vh;sw=vh*4/3}
+  x.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H);
+  const labs=ROI.map(r=>toLab(...sample(x,W,H,r)));
+  const skinOk=[0,1,2].map(i=>{const [L,a,b]=labs[i],h=Math.atan2(b,a)*180/Math.PI,C=Math.hypot(a,b);return L>30&&L<92&&C>8&&h>30&&h<80});
+  const avgL=(labs[0][0]+labs[1][0]+labs[2][0])/3,hairOk=sel.hair!==null||labs[3][0]<avgL-15;
+  const wl=labs[4],whiteOk=wl[0]>45&&Math.hypot(wl[1],wl[2])<30;
+  document.querySelectorAll(".roi").forEach((b,i)=>b.classList.toggle("ok",i<3?skinOk[i]:i===3?hairOk:whiteOk));
+  const n=skinOk.filter(Boolean).length;let ok=n===3&&avgL>=42&&avgL<=90,t;
+  if(n<3)t="얼굴을 점선 타원 안에 맞춰 주세요";
+  else if(avgL<42)t="얼굴이 너무 어두워요. 더 밝은 곳으로 가 주세요";
+  else if(avgL>90)t="너무 밝아요. 빛이 덜 센 곳으로 가 주세요";
+  else if(!hairOk)t="좋아요! 머리카락이 위쪽 하늘색 칸에 오면 더 정확해요";
+  else t="좋아요! 진단하기를 눌러 주세요";
+  if(cal&&ok&&!whiteOk){t="흰 종이를 오른쪽 아래 점선 칸에 대 주세요";ok=false}
+  $("status").textContent=t;$("status").className="status"+(ok?" ok":"");
+}
+function diagnose(){
+  const v=$("v");if(!v.videoWidth)return;
+  const W=640,H=480,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const ctx=cv.getContext("2d",{willReadFrequently:true});
+  // 화면에 보이는 4:3 영역과 같은 부분을 잘라서 그림
+  const vw=v.videoWidth,vh=v.videoHeight;let sw=vw,sh=vw*3/4;if(sh>vh){sh=vh;sw=vh*4/3}
+  ctx.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H);
+  const sk=ROI.filter(r=>r.k==="skin").map(r=>sample(ctx,W,H,r));
+  let skin=[0,1,2].map(i=>(sk[0][i]+sk[1][i]+sk[2][i])/3),hair=sample(ctx,W,H,ROI[3]),calState="off";
+  if(cal){  // 흰 종이를 기준으로 색 쏠림과 밝기를 보정
+    const wl=sample(ctx,W,H,ROI[4]),wlab=toLab(...wl);
+    if(wlab[0]>45&&Math.hypot(wlab[1],wlab[2])<30){
+      const g=wl.map(c=>clamp(235/c,.6,2.2));
+      skin=skin.map((c,i)=>clamp(c*g[i],0,255));hair=hair.map((c,i)=>clamp(c*g[i],0,255));calState="ok";
+    }else calState="fail";
+  }
+  const sl=toLab(...skin),hl=toLab(...hair);
+  const hue=Math.atan2(sl[2],sl[1])*180/Math.PI,chroma=Math.hypot(sl[1],sl[2]);
+  const adj=(+(sel.metal||0)+ +(sel.pink||0))*1.2;
+  // 머리카락이 피부보다 밝게 읽히면 벽·배경이 찍힌 걸로 보고 기본값(어두운 갈색)을 씀
+  const hs=sel.hair===null?"":sel.hair;  // 직접 고르면 그 값을 우선 사용
+  const hairOk=hs!==""||hl[0]<sl[0]-15,hL=hs!==""?+hs:(hairOk?hl[0]:18);
+  window.RAW={L:sl[0],C:chroma,h:hue,hL:hl[0],hairOk,cal:calState};
+  const m={
+    "명도":clamp(.7*(sl[0]-48)/3.5+.3*hL/4.5),
+    "채도":clamp((chroma-12)/1.5),
+    "온도":clamp(5+(hue-53)/1.5+adj),  // 보통 피부색 색상각(약 53°)을 중간으로
+    "대비":clamp((sl[0]-hL-15)/4.5)
+  };
+  const w=[1.2,1,1.3,1],vec=[m["명도"],m["채도"],m["온도"],m["대비"]];
+  const ranked=T.filter(t=>!t[0].includes("밀키")).map(t=>({t,d:Math.sqrt([2,3,4,5].reduce((s,k,i)=>s+w[i]*Math.pow(vec[i]-t[k],2),0))})).sort((a,b)=>a.d-b.d);
+  const pct=d=>Math.round(clamp(100-d*11,5,99));
+  show(ranked,m,skin,hair,cv);
+}
+$("go").onclick=diagnose;
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&!$("go").disabled&&$("res").style.display!=="block"&&!/BUTTON|SELECT/.test(document.activeElement.tagName)){e.preventDefault();diagnose()}});
+
+function show(ranked,m,skin,hair,cv){
+  const t=ranked[0].t,cols=t[8];
+  document.documentElement.style.setProperty("--ac",cols[0]==="#111111"?"#4a1424":cols[0]);
+  $("drape").innerHTML=cols.map(c=>`<div style="background:${c}"></div>`).join("");
+  $("season").textContent=S[t[1]]+" 타입 · 일치도 "+Math.round(clamp(100-ranked[0].d*11,5,99))+"%";
+  $("name").textContent=t[0];
+  $("attr").textContent=t[6];
+  $("note").textContent=t[7];
+  const sn=$("snap").getContext("2d");sn.save();sn.translate(280,0);sn.scale(-1,1);sn.drawImage(cv,0,0,280,210);sn.restore();
+  $("chips").innerHTML=`<span><i style="background:${hex(skin)}"></i>피부색 ${hex(skin)}</span><span><i style="background:${hex(hair)}"></i>머리색 ${hex(hair)}</span>`;
+  $("bars").innerHTML=Object.entries(m).map(([k,x])=>`<div class="bar"><b>${k}</b><span><em style="width:${x*10}%"></em></span>${x.toFixed(1)}</div>`).join("")+
+    `<p class="note" style="margin-top:8px">원본 값 · 피부 L ${RAW.L.toFixed(1)} / 채도 ${RAW.C.toFixed(1)} / 색상각 ${RAW.h.toFixed(1)}° / 머리 L ${RAW.hL.toFixed(1)} / 흰 종이 보정 ${{ok:"사용",fail:"실패",off:"안 함"}[RAW.cal]}</p>`+
+    (RAW.hairOk?"":`<p class="note" style="color:#b3261e">머리카락이 측정 칸에 잘 안 들어온 것 같아요. 기본 머리색으로 계산했어요. 하늘색 칸에 머리카락이 오게 다시 찍어 보세요.</p>`)+
+    (RAW.cal==="fail"?`<p class="note" style="color:#b3261e">흰 종이가 오른쪽 아래 칸에 안 보여서 보정 없이 계산했어요.</p>`:"")+
+    (RAW.cal==="off"&&(RAW.h<40||RAW.C<14)?`<p class="note" style="color:#b3261e">측정값이 조명 영향을 받은 것 같아요. 흰 종이 보정을 켜고 다시 해 보세요.</p>`:"");
+  $("tex").textContent=TEX[t[1]]+" 이 타입이 피하면 좋은 색: "+t[12]+".";
+  $("cos").innerHTML=[["립",t[9]],["블러셔",t[10]],["아이섀도",t[11]]].map(([k,c])=>`<div><i style="background:${c[1]}"></i><small>${k}</small><b>${c[0]}</b></div>`).join("")+accHtml(t[0]);
+  $("stars").textContent=CEL[t[0]]||"이 타입은 정리된 연예인 자료가 아직 없어요.";
+  $("alts").innerHTML=ranked.slice(1,4).map(r=>`<div class="alt"><span>${r.t[0]}</span><span>${Math.round(clamp(100-r.d*11,5,99))}%</span></div>`).join("");
+  $("setup").style.display="none";$("res").style.display="block";if(innerWidth<860)$("res").scrollIntoView({behavior:"smooth"});
+}
+const MC={"골드":"#d4af37","실버":"#c4c8cf","로즈골드":"#d49a90","샴페인 골드":"#e6d3a3","앤틱 골드":"#a8842c","화이트골드":"#dfe3e8"};
+const ACC={"봄 클리어":["골드","로즈골드"],"봄 트루":["골드","샴페인 골드"],"봄 라이트":["샴페인 골드","로즈골드"],"봄 소프트":["로즈골드","샴페인 골드"],
+"여름 라이트":["로즈골드","실버"],"여름 라이트 밀키":["로즈골드","화이트골드"],"여름 트루":["실버","화이트골드"],"여름 소프트":["로즈골드","실버"],"여름 딥":["실버","로즈골드"],
+"가을 소프트":["로즈골드","샴페인 골드"],"가을 트루":["앤틱 골드","골드"],"가을 딥":["앤틱 골드","골드"],"가을 라이트":["샴페인 골드","로즈골드"],
+"겨울 딥":["실버","화이트골드"],"겨울 트루":["실버","화이트골드"],"겨울 클리어":["실버","화이트골드"],"겨울 소프트":["실버","로즈골드"]};
+const CEL={"봄 클리어":"아이유, 경리, 태민 (봄 브라이트 계열)","봄 트루":"제시카, 유인나, 웬디","봄 라이트":"윤아, 설리, 웬디",
+"여름 라이트":"손예진, 이영애, 아이린","여름 트루":"태연, 김연아, 윈터 (여름 브라이트 계열: 슬기, 하성운)","여름 소프트":"김고은, 김연아, 전지현 (여름 뮤트 계열)",
+"가을 소프트":"공효진, 수영, 한지민 (가을 뮤트 계열: 이성경, 크리스탈, 오윤아)","가을 트루":"보아, 한예슬, 김희선","가을 딥":"제니, 이효리, 김유정",
+"겨울 클리어":"선미, 김옥빈, 현아, 유나(브레이브걸스), 손나은, 정은채 (겨울 브라이트 계열)","겨울 트루":"다현, 예지, 슬기","겨울 딥":"김혜수, 김옥빈, 지수, 이하늬, 뷔(BTS), 유리(소녀시대)",
+"봄 소프트":"윤아, 설리, 웬디 (봄 라이트 계열)","여름 딥":"김고은, 김연아, 전지현 (저명도 여름 뮤트 계열)","가을 라이트":"이성경, 크리스탈, 오윤아 (가을 뮤트 계열)","겨울 소프트":"선미, 김옥빈, 현아 (겨울 브라이트 계열)"};
+function accHtml(n){const a=ACC[n];return `<div><i style="background:linear-gradient(90deg,${MC[a[0]]},${MC[a[1]]})"></i><small>액세서리</small><b>${a.join(" · ")}</b></div>`}
+window.addEventListener("load",()=>$("start").click());
+$("again").onclick=()=>{$("res").style.display="none";$("setup").style.display="block";window.scrollTo({top:0,behavior:"smooth"})};
+</script>
+</body>
+</html>
